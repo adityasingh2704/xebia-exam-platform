@@ -21,7 +21,10 @@ export default function CandidateDashboard({ recentExams, isLoading, formatDate 
 
   useEffect(() => {
     const fetchCertificates = async () => {
-      if (!user?.id) return;
+      if (!user?.id) {
+        setIsCertsLoading(false);
+        return;
+      }
       setIsCertsLoading(true);
       try {
         const response = await certificateApi.listByCandidateId(user.id);
@@ -98,7 +101,7 @@ export default function CandidateDashboard({ recentExams, isLoading, formatDate 
               </svg>
               <div class="absolute inset-0 flex items-center justify-center text-[7px] text-[#5C4033] font-bold text-center uppercase tracking-tighter leading-none pointer-events-none select-none">
                 <div class="scale-[0.8] rotate-[-12deg]">
-                  XE-HQ<br/>VERIFIED
+                  VX-HQ<br/>VERIFIED
                 </div>
               </div>
             </div>
@@ -129,7 +132,7 @@ export default function CandidateDashboard({ recentExams, isLoading, formatDate 
 
               <!-- Description -->
               <div class="max-w-[70%] text-xs text-slate-500 leading-relaxed pl-1 font-serif">
-                For successfully meeting all the criteria and passing the professional assessment examination for <strong class="text-slate-800 font-semibold">${cert.examTitle}</strong> with an outstanding score of <strong class="text-slate-800 font-semibold">${cert.score.toFixed(1)}%</strong>. Issued by ${cert.issuingOrg === 'Xebia Assessment Platform' || cert.issuingOrg === 'Xebia Global Academy' ? 'Xe-Recruits' : cert.issuingOrg} and recorded securely.
+                For successfully meeting all the criteria and passing the professional assessment examination for <strong class="text-slate-800 font-semibold">${cert.examTitle}</strong> with an outstanding score of <strong class="text-slate-800 font-semibold">${Number(cert.score ?? 0).toFixed(1)}%</strong>. Issued by ${cert.issuingOrg === 'Xebia Assessment Platform' || cert.issuingOrg === 'Xebia Global Academy' ? 'VERTEX' : cert.issuingOrg} and recorded securely.
               </div>
 
               <!-- Bottom Row -->
@@ -358,7 +361,7 @@ export default function CandidateDashboard({ recentExams, isLoading, formatDate 
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center text-[7px] text-[#5C4033] font-bold text-center uppercase tracking-tighter leading-none pointer-events-none select-none">
                   <div className="scale-[0.8] rotate-[-12deg]">
-                    XE-HQ<br/>VERIFIED
+                    VX-HQ<br/>VERIFIED
                   </div>
                 </div>
               </div>
@@ -392,7 +395,7 @@ export default function CandidateDashboard({ recentExams, isLoading, formatDate 
 
                 {/* Description Paragraph */}
                 <div className="max-w-[70%] text-xs text-slate-500 leading-relaxed pl-1 font-serif">
-                  For successfully meeting all the criteria and passing the professional assessment examination for <strong className="text-slate-800 font-semibold">{selectedCert.examTitle}</strong> with an outstanding score of <strong className="text-slate-800 font-semibold">{selectedCert.score.toFixed(1)}%</strong>. Issued by {selectedCert.issuingOrg === 'Xebia Assessment Platform' || selectedCert.issuingOrg === 'Xebia Global Academy' ? 'Xe-Recruits' : selectedCert.issuingOrg} and recorded securely.
+                  For successfully meeting all the criteria and passing the professional assessment examination for <strong className="text-slate-800 font-semibold">{selectedCert.examTitle}</strong> with an outstanding score of <strong className="text-slate-800 font-semibold">{Number(selectedCert.score ?? 0).toFixed(1)}%</strong>. Issued by {selectedCert.issuingOrg === 'Xebia Assessment Platform' || selectedCert.issuingOrg === 'Xebia Global Academy' || selectedCert.issuingOrg === 'Xe-Recruits' ? 'VERTEX' : selectedCert.issuingOrg} and recorded securely.
                 </div>
 
                 {/* Bottom Row: Date, Signature, Verification QR */}

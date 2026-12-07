@@ -7,102 +7,150 @@
    Brand: Xebia Plum (#6C1D5F), CTA Orange (#FF6200), Emerald (#01AC9F)
    ═══════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Pinyon+Script&family=Great+Vibes&display=swap');
-
 :root {
-  /* Surface tokens (Light Mode) */
-  --surface-page: #F7F8FC;
+  /* Requested Color Combination (Light Mode) */
+  --primary: #4F46E5;
+  /* Indigo 600 — nav, headers, links */
+  --primary-dark: #3730A3;
+  /* Indigo 800 — hover/active */
+  --primary-bright: #6366F1;
+  /* Indigo 500 */
+  --primary-light: #EEF2FF;
+  /* Indigo 50 */
+
+  --cta: #5D5FEF;
+  /* Royal Indigo / Blue 500 — buttons, CTAs */
+  --cta-hover: #4F46E5;
+  /* Indigo 600 */
+  --cta-active: #4338CA;
+  /* Indigo 700 */
+  --cta-light: #EEF2FF;
+  /* Indigo 50 */
+
+  --success: #10B981;
+  /* Emerald 500 */
+  --emerald: #10B981;
+  /* Emerald 500 (alias) */
+  --emerald-light: #ECFDF5;
+
+  --warning: #F59E0B;
+  /* Amber 500 */
+  --warning-color: #F59E0B;
+
+  --danger: #EF4444;
+  /* Red 500 */
+  --danger-color: #EF4444;
+
+  --bg-page: #F8FAFC;
+  /* Slate 50 */
+  --surface-page: #F8FAFC;
+
+  --surface: #FFFFFF;
   --surface-card: #FFFFFF;
-  --surface-container: #EFEDED;
-  --surface-container-low: #F5F3F3;
-  --surface-container-high: #EAE8E7;
-  --surface-tint: #DADCEA;
-  --surface-dim: #DBDAD9;
+  --surface-alt: #F1F5F9;
+  /* Slate 100 */
+  --surface-container: #F1F5F9;
+  --surface-container-low: #F8FAFC;
+  --surface-container-high: #E2E8F0;
+  --surface-tint: #E0E7FF;
+  --surface-dim: #E2E8F0;
 
-  /* Border tokens */
-  --border-color: #DEDEDE;
-  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border: #E2E8F0;
+  /* Slate 200 */
+  --border-color: #E2E8F0;
+  --border-subtle: rgba(15, 23, 42, 0.08);
 
-  /* Typography tokens */
-  --text-primary: #1B1C1C;
-  --text-secondary: #51434C;
-  --text-muted: #83727C;
+  --text-primary: #0F172A;
+  /* Slate 900 */
+  --text-secondary: #64748B;
+  /* Slate 500 */
+  --text-muted: #94A3B8;
+  /* Slate 400 */
   --text-inverse: #FFFFFF;
 
-  /* Brand Palette (Xebia) */
-  --primary: #6C1D5F;
-  --primary-dark: #4A1E47;
-  --primary-bright: #84117C;
-  --primary-light: #F3E7F1;
-
-  --cta: #FF6200;
-  --cta-hover: #E55800;
-  --cta-light: #FFF0E6;
-
-  --emerald: #01AC9F;
-  --emerald-light: #E5F7F5;
-
   /* Semantic status colors */
-  --info-bg: #F3E7F1;
-  --success-bg: #E5F7F5;
+  --info-bg: #EEF2FF;
+  --success-bg: #ECFDF5;
   --warning-bg: #FFFBEB;
   --danger-bg: #FEF2F2;
 
-  --danger-color: #B91C1C;
-  --warning-color: #B45309;
-
   /* Shadows */
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .dark {
-  /* Surface tokens (Dark Mode - Seamlessly merged with Sidebar Violet #6C1D5F / #4A1E47) */
-  --surface-page: #13091B;
-  --surface-card: #1F102B;
-  --surface-container: #2B173B;
-  --surface-container-low: #251433;
-  --surface-container-high: #381E4B;
-  --surface-tint: #562D75;
-  --surface-dim: #301A42;
+  /* Requested Color Combination (Dark Mode) */
+  --primary: #818CF8;
+  /* Indigo 400 — lighter for contrast on dark */
+  --primary-dark: #6366F1;
+  /* Indigo 500 */
+  --primary-bright: #A5B4FC;
+  /* Indigo 300 */
+  --primary-light: #1E1B4B;
+  /* Indigo 950 */
 
-  /* Border tokens (Deep Violet Plum) */
-  --border-color: #482563;
-  --border-subtle: rgba(162, 59, 145, 0.25);
+  --cta: #5D5FEF;
+  /* Royal Indigo / Blue from user screenshot */
+  --cta-hover: #4F46E5;
+  /* Indigo 600 */
+  --cta-active: #4338CA;
+  /* Indigo 700 */
+  --cta-light: rgba(93, 95, 239, 0.2);
+  /* Indigo glow/tint */
 
-  /* Typography tokens (Violet-tinged off-white for AAA contrast >15:1) */
-  --text-primary: #F8F3FA;
-  --text-secondary: #DBCEDF;
-  --text-muted: #AB96B0;
-  --text-inverse: #13091B;
+  --success: #34D399;
+  /* Emerald 400 */
+  --emerald: #34D399;
+  /* Emerald 400 (alias) */
+  --emerald-light: #064E3B;
+  /* Emerald 900 */
 
-  /* Brand Palette (Vibrant Xebia Violet-Plum for Dark Surface Glow) */
-  --primary: #C748BA;
-  --primary-dark: #4A1E47;
-  --primary-bright: #E159D3;
-  --primary-light: #3F193C;
+  --warning: #FBBF24;
+  /* Amber 400 */
+  --warning-color: #FBBF24;
 
-  --cta: #FF6200;
-  --cta-hover: #FF751F;
-  --cta-light: #4A1C08;
+  --danger: #F87171;
+  /* Red 400 */
+  --danger-color: #F87171;
 
-  --emerald: #02D3C4;
-  --emerald-light: #0F3A37;
+  --bg-page: #0F172A;
+  /* Slate 900 */
+  --surface-page: #0F172A;
+
+  --surface: #1E293B;
+  /* Slate 800 */
+  --surface-card: #1E293B;
+  --surface-alt: #334155;
+  /* Slate 700 */
+  --surface-container: #334155;
+  --surface-container-low: #1E293B;
+  --surface-container-high: #475569;
+  --surface-tint: #312E81;
+  --surface-dim: #1E293B;
+
+  --border: #475569;
+  /* Slate 600 */
+  --border-color: #475569;
+  --border-subtle: rgba(255, 255, 255, 0.10);
+
+  --text-primary: #F1F5F9;
+  /* Slate 100 */
+  --text-secondary: #94A3B8;
+  /* Slate 400 */
+  --text-muted: #64748B;
+  /* Slate 500 */
+  --text-inverse: #0F172A;
 
   /* Semantic status colors */
-  --info-bg: #3F193C;
-  --success-bg: #0F3A37;
-  --warning-bg: #473007;
-  --danger-bg: #4A121A;
+  --info-bg: #1E1B4B;
+  --success-bg: #064E3B;
+  --warning-bg: #451A03;
+  --danger-bg: #450A0A;
 
-  --danger-color: #FF7B7B;
-  --warning-color: #FFC857;
-
-  /* Shadows with subtle violet ambient glow */
-  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.45), 0 0 15px rgba(108, 29, 95, 0.12);
-  --shadow-card-hover: 0 8px 28px rgba(0, 0, 0, 0.6), 0 0 20px rgba(199, 72, 186, 0.22);
+  /* Shadows with subtle indigo ambient glow */
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35), 0 0 15px rgba(99, 102, 241, 0.08);
+  --shadow-card-hover: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 20px rgba(129, 140, 248, 0.18);
 }
 
 @layer base {
@@ -150,12 +198,12 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(162, 59, 145, 0.25);
+    background: rgba(79, 70, 229, 0.25);
     border-radius: 3px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(162, 59, 145, 0.55);
+    background: rgba(79, 70, 229, 0.55);
   }
 
   /* Input focus states */
@@ -164,7 +212,7 @@
   textarea:focus {
     @apply outline-none;
     border-color: var(--primary) !important;
-    box-shadow: 0 0 0 3px rgba(162, 59, 145, 0.2) !important;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2) !important;
   }
 }
 
@@ -177,6 +225,11 @@
 
   .btn-cta-lg {
     @apply btn-cta px-8 py-3 text-base;
+  }
+
+  /* ── Primary Button ─────────────────── */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-primary text-white font-semibold rounded-xl text-sm transition-all duration-200 ease-out hover:bg-primary-dark hover:-translate-y-px active:bg-primary-dark active:translate-y-0 disabled:opacity-40 disabled:cursor-not-allowed;
   }
 
   /* ── Secondary Button ───────────────── */
@@ -224,7 +277,8 @@
   }
 
   /* ── Input ───────────────────────────── */
-  .input, .input-field {
+  .input,
+  .input-field {
     @apply w-full px-3 py-2.5 border border-border bg-surface-card rounded-xl text-sm text-text-primary placeholder:text-text-muted transition-all duration-150;
   }
 

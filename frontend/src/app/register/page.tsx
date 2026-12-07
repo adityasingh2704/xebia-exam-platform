@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authApi } from '@/lib/api';
 import { useTheme } from '@/components/theme/ThemeProvider';
+import { VertexLogo } from '@/components/brand/VertexLogo';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -113,13 +114,7 @@ export default function RegisterPage() {
         <div className="relative z-10 flex flex-col justify-between p-12 w-full">
           {/* Logo */}
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <img src="/Logo-White.png" alt="Xe-Recruits Logo" className="h-10 w-auto" />
-              <div>
-                <h1 className="text-white font-bold text-xl tracking-tight">Xe-Recruits</h1>
-                <p className="text-white/60 text-xs">by Xebia</p>
-              </div>
-            </div>
+            <VertexLogo variant="white" size="lg" />
           </div>
 
           <div className="space-y-6">
@@ -135,7 +130,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="text-white/40 text-xs">
-            © {new Date().getFullYear()} Xebia. All rights reserved.
+            © {new Date().getFullYear()} VERTEX. All rights reserved.
           </div>
         </div>
       </div>
@@ -145,8 +140,7 @@ export default function RegisterPage() {
         <div className="w-full max-w-lg space-y-6 py-8 animate-fade-in">
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center gap-3 mb-6">
-            <img src="/Logo-Purple.png" alt="Xe-Recruits Logo" className="h-10 w-auto" />
-            <h1 className="text-primary font-bold text-xl">Xe-Recruits</h1>
+            <VertexLogo variant="auto" size="md" />
           </div>
 
           <div className="space-y-2 text-center lg:text-left">

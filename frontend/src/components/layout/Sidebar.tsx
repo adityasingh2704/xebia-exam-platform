@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { clsx } from 'clsx';
 import { useAuthStore } from '@/stores/authStore';
 import { useSidebarStore } from '@/stores/sidebarStore';
+import { VertexLogo } from '@/components/brand/VertexLogo';
 
 interface NavItem {
   label: string;
@@ -46,7 +47,7 @@ const navigation: NavGroup[] = [
   {
     title: 'Monitoring',
     items: [
-      { label: 'Live Proctoring', href: '/dashboard/proctoring', icon: 'videocam', roles: ['PROCTOR'] },
+      { label: 'Live Proctoring', href: '/dashboard/proctoring', icon: 'videocam', roles: ['PROCTOR', 'TENANT_ADMIN', 'PLATFORM_ADMIN'] },
       { label: 'Incidents', href: '/dashboard/incidents', icon: 'warning', roles: ['TEACHER', 'PROCTOR'] },
     ],
   },
@@ -88,8 +89,8 @@ export default function Sidebar() {
 
   const handleLogout = async () => {
     close();
-    window.location.href = '/login';
     await logout();
+    router.replace('/login');
   };
 
   // Filter nav items by role
@@ -105,21 +106,15 @@ export default function Sidebar() {
 
   const sidebarContent = (
     <aside
-      className="w-[240px] md:w-[220px] flex flex-col h-full shadow-2xl md:shadow-none"
-      style={{ background: '#6C1D5F' }}
+      className="w-[240px] md:w-[220px] flex flex-col h-full shadow-2xl md:shadow-none bg-primary dark:bg-surface border-r border-transparent dark:border-border transition-colors duration-200"
     >
       {/* Logo Header */}
       <div
-        className="px-5 py-4 flex items-center justify-between gap-3 min-h-[64px]"
-        style={{ background: '#4A1E47', borderBottom: '1px solid rgba(255,255,255,0.10)' }}
+        className="px-5 py-4 flex items-center justify-between gap-3 min-h-[64px] bg-primary-dark dark:bg-surface-alt border-b border-white/10 dark:border-border transition-colors duration-200"
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <img src="/Logo-White.png" alt="Xe-Recruits Logo" className="h-8 w-auto flex-shrink-0" />
-          <div className="min-w-0">
-            <h1 className="text-white font-bold text-sm leading-tight truncate">Xe-Recruits</h1>
-            <p className="text-white/50 text-[10px]">by Xebia</p>
-          </div>
-        </div>
+        <Link href="/dashboard" className="flex items-center gap-2 flex-shrink-0 hover:opacity-90 transition-opacity">
+          <VertexLogo variant="white" size="sm" />
+        </Link>
         {/* Mobile close button */}
         <button
           onClick={close}
@@ -156,8 +151,7 @@ export default function Sidebar() {
 
       {/* Bottom Section */}
       <div
-        className="p-4 mt-auto"
-        style={{ borderTop: '1px solid rgba(255,255,255,0.10)' }}
+        className="p-4 mt-auto border-t border-white/10 dark:border-border transition-colors duration-200"
       >
         {/* User info */}
         <div className="flex items-center gap-3">

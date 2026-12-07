@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
 import { useTheme } from '@/components/theme/ThemeProvider';
+import { VertexLogo } from '@/components/brand/VertexLogo';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,14 +18,14 @@ export default function LoginPage() {
   const [showTenantField, setShowTenantField] = useState(false);
 
   useEffect(() => {
-    // Pre-warm backend microservices silently when user opens login page
+    // Pre-warm backend auth service silently when user opens login page
     const prewarm = async () => {
       try {
-        const gatewayUrl = (process.env.NEXT_PUBLIC_API_URL || 'https://xe-api-gateway.onrender.com/api/v1')
-          .replace(/\/$/, '')
-          .replace(/\/api\/v1\/?$/, '');
-        fetch(`${gatewayUrl}/health`).catch(() => {});
-        fetch(`https://xe-auth-service.onrender.com/api/v1/health`).catch(() => {});
+        let apiUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api/v1').trim().replace(/\/$/, '');
+        if (!apiUrl.includes('/api/v1')) {
+          apiUrl = `${apiUrl}/api/v1`;
+        }
+        fetch(`${apiUrl}/auth/health`).catch(() => {});
       } catch {
         // ignore
       }
@@ -88,13 +89,7 @@ export default function LoginPage() {
         <div className="relative z-10 flex flex-col justify-between p-12 w-full">
           {/* Logo */}
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <img src="/Logo-White.png" alt="Xe-Recruits Logo" className="h-10 w-auto" />
-              <div>
-                <h1 className="text-white font-bold text-xl tracking-tight">Xe-Recruits</h1>
-                <p className="text-white/60 text-xs">by Xebia</p>
-              </div>
-            </div>
+            <VertexLogo variant="white" size="lg" />
           </div>
 
           {/* Hero content */}
@@ -125,7 +120,7 @@ export default function LoginPage() {
 
           {/* Footer */}
           <div className="text-white/40 text-xs">
-            © {new Date().getFullYear()} Xebia. All rights reserved.
+            © {new Date().getFullYear()} VERTEX. All rights reserved.
           </div>
         </div>
       </div>
@@ -135,10 +130,10 @@ export default function LoginPage() {
         <div className="w-full max-w-md animate-fade-in">
           {/* Centered Logo & Header */}
           <div className="flex flex-col items-center mb-8">
-            <img src="/Logo-Purple.png" alt="Xe-Recruits Logo" className="h-16 w-auto mb-4" />
+            <VertexLogo variant="auto" size="xl" className="mb-4" />
             <h2 className="text-headline-2xl font-bold text-text-primary text-center">Welcome Back</h2>
             <p className="text-body-base text-text-muted text-center mt-1">
-              Access the secure Xe-Recruits Admin
+              Access the secure VERTEX Platform
             </p>
           </div>
 
@@ -153,8 +148,6 @@ export default function LoginPage() {
               </div>
             </div>
           )}
-
-
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -255,7 +248,7 @@ export default function LoginPage() {
 
           {/* Registration Redirect */}
           <div className="mt-4 text-center text-sm">
-            <span className="text-text-muted">Don't have an account? </span>
+            <span className="text-text-muted">Don&apos;t have an account? </span>
             <button
               type="button"
               className="text-cta hover:text-cta-hover font-semibold transition-colors animate-pulse"

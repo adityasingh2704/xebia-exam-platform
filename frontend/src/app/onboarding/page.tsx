@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { tenantApi } from '@/lib/api';
+import { useAuthStore } from '@/stores/authStore';
+import { VertexLogo } from '@/components/brand/VertexLogo';
 
 export default function OnboardingWizard() {
   const router = useRouter();
+  const { user } = useAuthStore();
   const [step, setStep] = useState(1);
 
   // Form states
@@ -34,11 +37,27 @@ export default function OnboardingWizard() {
   const handleComplete = async () => {
     setIsLoading(true);
     try {
-      // Simulating tenant creation & settings configuration
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const tenantId = user?.tenantId;
+      if (tenantId && tenantId !== 'platform_admin') {
+        await tenantApi.updateBranding(tenantId, {
+          companyName: orgName || undefined,
+          logoUrl: logoUrl || undefined,
+          primaryColor,
+          secondaryColor,
+        });
+        await tenantApi.updateSettings(tenantId, {
+          timezone,
+          locale,
+          dateFormat,
+          enableEmailNotifications: enableEmail,
+          enableInAppNotifications: enableInApp,
+          enableProctoring,
+        });
+      }
       router.push('/dashboard');
     } catch (err) {
       console.error(err);
+      router.push('/dashboard');
     } finally {
       setIsLoading(false);
     }
@@ -49,8 +68,8 @@ export default function OnboardingWizard() {
       {/* Header */}
       <header className="h-16 flex items-center justify-between px-8 border-b border-border bg-surface-card">
         <div className="flex items-center gap-3">
-          <img src="/Logo-Purple.png" alt="Xe-Recruits Logo" className="h-8 w-auto" />
-          <span className="text-primary font-bold text-base">Xe-Recruits Onboarding</span>
+          <VertexLogo variant="auto" size="sm" />
+          <span className="text-text-muted text-xs font-semibold uppercase tracking-wider pl-2 border-l border-border">Onboarding</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-body-sm text-text-muted">Step {step} of 4</span>

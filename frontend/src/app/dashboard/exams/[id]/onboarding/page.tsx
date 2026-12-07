@@ -140,6 +140,14 @@ export default function OnboardingPage() {
     }
   };
 
+  // Re-attach active camera stream whenever the step or webcam check changes and mounts a new <video> element
+  useEffect(() => {
+    if (videoRef.current && mediaStreamRef.current && videoRef.current.srcObject !== mediaStreamRef.current) {
+      videoRef.current.srcObject = mediaStreamRef.current;
+      videoRef.current.play().catch(() => {});
+    }
+  }, [step, checks.webcam]);
+
   const requestScreenShare = async () => {
     try {
       const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
@@ -269,7 +277,7 @@ export default function OnboardingPage() {
       {/* Top Header */}
       <div className="max-w-4xl mx-auto w-full flex items-center justify-between border-b border-border pb-4 mb-6">
         <div>
-          <span className="text-xs font-extrabold tracking-widest text-[#FF6200] uppercase">SECURITY ONBOARDING</span>
+          <span className="text-xs font-extrabold tracking-widest text-cta uppercase">SECURITY ONBOARDING</span>
           <h2 className="text-headline-lg font-bold text-text-primary mt-0.5">{examTitle}</h2>
         </div>
         <div className="flex items-center gap-2">

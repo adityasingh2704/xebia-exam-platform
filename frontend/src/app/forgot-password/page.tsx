@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authApi } from '@/lib/api';
 import { useTheme } from '@/components/theme/ThemeProvider';
+import { VertexLogo } from '@/components/brand/VertexLogo';
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -53,14 +54,13 @@ export default function ForgotPasswordPage() {
       <div className="card w-full max-w-md space-y-6 animate-fade-in">
         {/* Logo */}
         <div className="flex flex-col items-center justify-center mb-2">
-          <img src="/Logo-Purple.png" alt="Xe-Recruits Logo" className="h-14 w-auto mb-2" />
-          <h1 className="text-primary font-bold text-lg">Xe-Recruits</h1>
+          <VertexLogo variant="auto" size="lg" className="mb-2" />
         </div>
 
         <div className="text-center space-y-1.5">
           <h2 className="text-headline-xl font-bold text-text-primary">Forgot Password?</h2>
           <p className="text-body-sm text-text-muted">
-            Enter your email address and we'll help you reset your password.
+            Enter your email address and we&apos;ll help you reset your password.
           </p>
         </div>
 

@@ -1,3 +1,6 @@
+import * as dns from 'dns';
+try { dns.setServers(['8.8.8.8', '1.1.1.1']); } catch (e) {}
+
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { createProxyMiddleware } from 'http-proxy-middleware';
@@ -107,6 +110,57 @@ async function bootstrap() {
       pathFilter: (path) => path.startsWith('/api/v1/questions') || path.startsWith('/questions'),
       pathRewrite: (path) => (path.startsWith('/api/v1') ? path : `/api/v1${path}`),
       on: { error: handleError('Question Bank Service') },
+    }),
+  );
+
+  // Microservice Swagger Docs Proxies
+  expressApp.use(
+    createProxyMiddleware({
+      ...commonProxyOptions,
+      target: authTarget,
+      pathFilter: (path) => path.startsWith('/docs-auth'),
+      pathRewrite: (path) => path.replace(/^\/docs-auth/, '/docs'),
+      on: { error: handleError('Auth Service Docs') },
+    }),
+  );
+
+  expressApp.use(
+    createProxyMiddleware({
+      ...commonProxyOptions,
+      target: tenantTarget,
+      pathFilter: (path) => path.startsWith('/docs-tenant'),
+      pathRewrite: (path) => path.replace(/^\/docs-tenant/, '/docs'),
+      on: { error: handleError('Tenant Service Docs') },
+    }),
+  );
+
+  expressApp.use(
+    createProxyMiddleware({
+      ...commonProxyOptions,
+      target: userTarget,
+      pathFilter: (path) => path.startsWith('/docs-user'),
+      pathRewrite: (path) => path.replace(/^\/docs-user/, '/docs'),
+      on: { error: handleError('User Service Docs') },
+    }),
+  );
+
+  expressApp.use(
+    createProxyMiddleware({
+      ...commonProxyOptions,
+      target: examTarget,
+      pathFilter: (path) => path.startsWith('/docs-exam'),
+      pathRewrite: (path) => path.replace(/^\/docs-exam/, '/docs'),
+      on: { error: handleError('Exam Service Docs') },
+    }),
+  );
+
+  expressApp.use(
+    createProxyMiddleware({
+      ...commonProxyOptions,
+      target: questionTarget,
+      pathFilter: (path) => path.startsWith('/docs-question'),
+      pathRewrite: (path) => path.replace(/^\/docs-question/, '/docs'),
+      on: { error: handleError('Question Bank Service Docs') },
     }),
   );
 

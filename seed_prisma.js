@@ -1,3 +1,5 @@
+const dns = require('dns');
+try { dns.setServers(['8.8.8.8', '1.1.1.1']); } catch (e) {}
 const { PrismaClient: UserClient } = require('./services/user-service/node_modules/@prisma/client/user');
 const { PrismaClient: TenantClient } = require('./services/tenant-service/node_modules/@prisma/client/tenant');
 const bcrypt = require('bcryptjs');
