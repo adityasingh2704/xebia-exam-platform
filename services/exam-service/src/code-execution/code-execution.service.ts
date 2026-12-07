@@ -1,9 +1,12 @@
 import { Injectable, Logger, HttpException, HttpStatus } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
-import { exec, execSync } from 'child_process';
+import { exec, spawn } from 'child_process';
+import { promisify } from 'util';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
+
+const execAsync = promisify(exec);
 
 interface SubmissionRequest {
   source_code: string;
@@ -303,6 +306,43 @@ export class CodeExecutionService {
   }
 
   /**
+   * Resolve a compiler/runtime executable on Windows even when the running process
+   * inherited an older PATH (e.g. after winget install). Returns { exe, binDir }.
+   */
+  private resolveExecutable(name: string): { exe: string; binDir?: string } {
+    if (process.platform !== 'win32') {
+      return { exe: name };
+    }
+    const exeName = name.endsWith('.exe') ? name : `${name}.exe`;
+    const pathDirs = (process.env.PATH || '').split(';').filter(Boolean);
+    const localAppData = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+    const wingetPkgDir = path.join(localAppData, 'Microsoft', 'WinGet', 'Packages');
+    const extraDirs: string[] = [
+      'C:\\msys64\\ucrt64\\bin',
+      'C:\\msys64\\mingw64\\bin',
+      'C:\\mingw64\\bin',
+      'C:\\MinGW\\bin',
+      'C:\\ProgramData\\chocolatey\\bin',
+    ];
+    try {
+      if (fs.existsSync(wingetPkgDir)) {
+        for (const entry of fs.readdirSync(wingetPkgDir)) {
+          const candidate = path.join(wingetPkgDir, entry, 'mingw64', 'bin');
+          if (fs.existsSync(candidate)) extraDirs.push(candidate);
+        }
+      }
+    } catch { }
+
+    for (const dir of [...pathDirs, ...extraDirs]) {
+      const fullPath = path.join(dir, exeName);
+      if (fs.existsSync(fullPath)) {
+        return { exe: fullPath, binDir: dir };
+      }
+    }
+    return { exe: name };
+  }
+
+  /**
    * Private helper to compile/execute code locally on the host machine.
    */
   private async localExecute(
@@ -313,7 +353,8 @@ export class CodeExecutionService {
     const langId = Number(language_id);
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xe-judge-'));
     let fileExt = '';
-    let runCommand = '';
+    let runExe = '';
+    let runArgs: string[] = [];
     let compileCommand = '';
     let sourceFile = '';
     let outFile = '';
@@ -331,115 +372,175 @@ export class CodeExecutionService {
       }
     }
 
+    let compileBinDir: string | undefined;
     if (resolvedId === 54 || resolvedId === 15 || resolvedId === 53 || resolvedId === 105) { // C++
       fileExt = '.cpp';
       sourceFile = path.join(tempDir, `main${fileExt}`);
-      outFile = path.join(tempDir, `main.exe`);
+      outFile = path.join(tempDir, process.platform === 'win32' ? 'main.exe' : 'main');
       fs.writeFileSync(sourceFile, source_code);
-      compileCommand = `g++ -O2 -std=c++17 "${sourceFile}" -o "${outFile}"`;
-      runCommand = `"${outFile}"`;
+      const gpp = this.resolveExecutable('g++');
+      compileBinDir = gpp.binDir;
+      compileCommand = `"${gpp.exe}" -O2 -std=c++17 "${sourceFile}" -o "${outFile}"`;
+      runExe = outFile;
     } else if (resolvedId === 50) { // C
       fileExt = '.c';
       sourceFile = path.join(tempDir, `main${fileExt}`);
-      outFile = path.join(tempDir, `main.exe`);
+      outFile = path.join(tempDir, process.platform === 'win32' ? 'main.exe' : 'main');
       fs.writeFileSync(sourceFile, source_code);
-      compileCommand = `gcc -O2 "${sourceFile}" -o "${outFile}"`;
-      runCommand = `"${outFile}"`;
+      const gcc = this.resolveExecutable('gcc');
+      compileBinDir = gcc.binDir;
+      compileCommand = `"${gcc.exe}" -O2 "${sourceFile}" -o "${outFile}"`;
+      runExe = outFile;
     } else if (resolvedId === 60) { // Go
       fileExt = '.go';
       sourceFile = path.join(tempDir, `main${fileExt}`);
       fs.writeFileSync(sourceFile, source_code);
-      runCommand = `go run "${sourceFile}"`;
+      runExe = 'go';
+      runArgs = ['run', sourceFile];
     } else if (resolvedId === 71 || resolvedId === 70 || resolvedId === 116) { // Python
       fileExt = '.py';
       sourceFile = path.join(tempDir, `main${fileExt}`);
       fs.writeFileSync(sourceFile, source_code);
-      runCommand = `python "${sourceFile}"`;
+      runExe = 'python';
+      runArgs = [sourceFile];
     } else if (resolvedId === 63 || resolvedId === 102) { // JS
       fileExt = '.js';
       sourceFile = path.join(tempDir, `main${fileExt}`);
       fs.writeFileSync(sourceFile, source_code);
-      runCommand = `node "${sourceFile}"`;
+      runExe = 'node';
+      runArgs = [sourceFile];
     } else if (resolvedId === 62) { // Java
       fileExt = '.java';
-      sourceFile = path.join(tempDir, `Main${fileExt}`);
+      const classMatch = source_code.match(/public\s+class\s+([A-Za-z_][A-Za-z0-9_]*)/);
+      const className = classMatch ? classMatch[1] : 'Main';
+      sourceFile = path.join(tempDir, `${className}${fileExt}`);
       fs.writeFileSync(sourceFile, source_code);
       compileCommand = `javac "${sourceFile}"`;
-      runCommand = `java -cp "${tempDir}" Main`;
+      runExe = 'java';
+      runArgs = ['-cp', tempDir, className];
     } else {
       fileExt = '.py';
       sourceFile = path.join(tempDir, `main${fileExt}`);
       fs.writeFileSync(sourceFile, source_code);
-      runCommand = `python "${sourceFile}"`;
+      runExe = 'python';
+      runArgs = [sourceFile];
     }
+
+    const execEnv = compileBinDir
+      ? { ...process.env, PATH: `${compileBinDir};${process.env.PATH || ''}` }
+      : process.env;
 
     try {
       if (compileCommand) {
-        execSync(compileCommand, { timeout: 10000, stdio: 'pipe' });
+        await execAsync(compileCommand, { timeout: 25000, windowsHide: true, env: execEnv });
       }
 
-      const stdinFile = path.join(tempDir, 'stdin.txt');
-      fs.writeFileSync(stdinFile, stdin || '');
-
+      const startTime = Date.now();
       const result = await new Promise<SubmissionResult>((resolve) => {
-        const fullCmd = runCommand + ` < "${stdinFile}"`;
-        exec(fullCmd, { timeout: 5000 }, (error: any, stdout, stderr) => {
-          if (error) {
-            if (error.killed) {
-              resolve({
-                token: 'local-token',
-                status: { id: 5, description: 'Time Limit Exceeded' },
-                stdout: stdout.toString(),
-                stderr: 'Time Limit Exceeded (5s Limit)',
-                compile_output: null,
-                message: 'Time Limit Exceeded',
-                time: '5.0',
-                memory: 124000
-              });
-            } else {
-              resolve({
-                token: 'local-token',
-                status: { id: 12, description: 'Runtime Error' },
-                stdout: stdout.toString(),
-                stderr: stderr.toString() || error.message,
-                compile_output: null,
-                message: 'Runtime Error',
-                time: '0.01',
-                memory: 4096
-              });
-            }
+        const child = spawn(runExe, runArgs, {
+          cwd: tempDir,
+          windowsHide: true,
+          env: execEnv,
+        });
+
+        let stdout = '';
+        let stderr = '';
+        let timedOut = false;
+
+        const timer = setTimeout(() => {
+          timedOut = true;
+          try { child.kill('SIGKILL'); } catch { }
+        }, 5000);
+
+        child.stdout.on('data', (chunk) => {
+          stdout += chunk.toString();
+        });
+        child.stderr.on('data', (chunk) => {
+          stderr += chunk.toString();
+        });
+
+        child.on('error', (err) => {
+          clearTimeout(timer);
+          resolve({
+            token: 'local-token',
+            status: { id: 12, description: 'Runtime Error' },
+            stdout: stdout || null,
+            stderr: err.message,
+            compile_output: null,
+            message: 'Runtime Error',
+            time: ((Date.now() - startTime) / 1000).toFixed(2),
+            memory: 4096,
+          });
+        });
+
+        child.on('close', (code) => {
+          clearTimeout(timer);
+          const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+          if (timedOut) {
+            resolve({
+              token: 'local-token',
+              status: { id: 5, description: 'Time Limit Exceeded' },
+              stdout,
+              stderr: 'Time Limit Exceeded (5s Limit)',
+              compile_output: null,
+              message: 'Time Limit Exceeded',
+              time: '5.00',
+              memory: 124000,
+            });
+          } else if (code !== 0) {
+            resolve({
+              token: 'local-token',
+              status: { id: 11, description: 'Runtime Error (NZEC)' },
+              stdout,
+              stderr: stderr || `Process exited with code ${code}`,
+              compile_output: null,
+              message: 'Runtime Error (NZEC)',
+              time: elapsed,
+              memory: 4096,
+            });
           } else {
             resolve({
               token: 'local-token',
               status: { id: 3, description: 'Accepted' },
-              stdout: stdout.toString(),
-              stderr: stderr.toString() || null,
+              stdout,
+              stderr: stderr || null,
               compile_output: null,
               message: null,
-              time: '0.05',
-              memory: 8192
+              time: elapsed,
+              memory: 8192,
             });
           }
         });
+
+        if (stdin) {
+          child.stdin.write(stdin.endsWith('\n') ? stdin : `${stdin}\n`);
+        }
+        child.stdin.end();
       });
 
       try {
         fs.rmSync(tempDir, { recursive: true, force: true });
-      } catch {}
+      } catch { }
       return result;
 
     } catch (realError: any) {
       try {
         fs.rmSync(tempDir, { recursive: true, force: true });
-      } catch {}
+      } catch { }
 
       const errOutput = realError?.stderr?.toString?.() || realError?.message || 'Compilation or execution failed';
+      const isMissingCompiler =
+        /is not recognized as an internal or external command|ENOENT|not found/i.test(errOutput);
+      const formattedOutput = isMissingCompiler
+        ? `Local compiler not found (${errOutput.trim()}). Please install the required compiler/runtime locally and ensure it is on your PATH.`
+        : errOutput;
+
       return {
         token: 'local-token',
-        status: { id: compileCommand ? 11 : 12, description: compileCommand ? 'Compilation Error' : 'Runtime Error' },
+        status: { id: compileCommand ? 6 : 12, description: compileCommand ? 'Compilation Error' : 'Runtime Error' },
         stdout: null,
-        stderr: compileCommand ? null : errOutput,
-        compile_output: compileCommand ? errOutput : null,
+        stderr: compileCommand ? null : formattedOutput,
+        compile_output: compileCommand ? formattedOutput : null,
         message: compileCommand ? 'Compilation Error' : 'Runtime Error',
         time: '0.01',
         memory: 1024,
